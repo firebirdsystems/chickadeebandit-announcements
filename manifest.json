@@ -109,6 +109,9 @@
     "acknowledgements": { "column": "member_id", "on_removed": "delete", "id_column": "rowid" },
     "attachments": { "column": "uploaded_by", "on_removed": "keep" }
   },
+  "file_acls": {
+    "read": "rows"
+  },
   "file_columns": {
     "attachments": { "columns": ["file_id"] }
   },
