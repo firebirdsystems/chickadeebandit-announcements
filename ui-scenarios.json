@@ -309,6 +309,89 @@
           "count": 0
         }
       ]
+    },
+    {
+      "name": "a draft that expired without being approved is not shown under Archived to anyone else",
+      "members": {
+        "author": "adult",
+        "kid": "child"
+      },
+      "steps": [
+        {
+          "action": "seedRaw",
+          "sql": "INSERT INTO app_announcements__announcements (id, title, body, status, author_id, author_name, expires_at, created_at, updated_at) VALUES ('ui-expired', ?, ?, 'pending', ?, 'Alex', '2026-01-05', '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')",
+          "params": [
+            "Never approved notice",
+            "Not ready",
+            "{{author}}"
+          ]
+        },
+        {
+          "action": "open",
+          "as": "author"
+        },
+        {
+          "action": "click",
+          "selector": "[data-testid=\"tab-archived\"]",
+          "as": "author"
+        },
+        {
+          "action": "expectText",
+          "text": "Never approved notice",
+          "as": "author"
+        },
+        {
+          "action": "open",
+          "as": "kid"
+        },
+        {
+          "action": "click",
+          "selector": "[data-testid=\"tab-archived\"]",
+          "as": "kid"
+        },
+        {
+          "action": "expectText",
+          "text": "No archived announcements",
+          "as": "kid"
+        },
+        {
+          "action": "expectNoText",
+          "text": "Never approved notice",
+          "as": "kid"
+        }
+      ]
+    },
+    {
+      "name": "an admin is told that nobody can approve announcements, even when they can't see the draft that is waiting",
+      "members": {
+        "boss": "admin",
+        "author": "adult"
+      },
+      "steps": [
+        {
+          "action": "seedRaw",
+          "sql": "INSERT INTO app_announcements__announcements (id, title, body, status, author_id, author_name, expires_at, created_at, updated_at) VALUES ('ui-waiting', ?, ?, 'pending', ?, 'Alex', '2099-01-01', '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')",
+          "params": [
+            "Waiting notice",
+            "Not ready",
+            "{{author}}"
+          ]
+        },
+        {
+          "action": "open",
+          "as": "boss"
+        },
+        {
+          "action": "expectText",
+          "text": "No moderator group is set",
+          "as": "boss"
+        },
+        {
+          "action": "expectNoText",
+          "text": "Waiting notice",
+          "as": "boss"
+        }
+      ]
     }
   ]
 }

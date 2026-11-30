@@ -333,6 +333,10 @@
           ]
         },
         {
+          "action": "seedRaw",
+          "sql": "UPDATE app_announcements__announcements SET approved_flag = 'yes' WHERE id = 'ann1'"
+        },
+        {
           "action": "db",
           "as": "kid",
           "sql": "SELECT id FROM app_announcements__announcements",
@@ -687,6 +691,10 @@
           "expect": {
             "status": 200
           }
+        },
+        {
+          "action": "seedRaw",
+          "sql": "UPDATE app_announcements__announcements SET approved_flag = 'yes' WHERE id = 'ann-aud'"
         },
         {
           "action": "db",
@@ -1278,6 +1286,168 @@
                 "approved_flag": "yes"
               }
             ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "until it is approved, only its author and the moderators can read an announcement or its attachments, whatever its status says and even once it expires",
+      "members": {
+        "author": "adult",
+        "moderator": "adult",
+        "kid": "child"
+      },
+      "steps": [
+        {
+          "action": "seedGroup",
+          "group": "mods",
+          "name": "Moderators",
+          "members": [
+            "moderator"
+          ]
+        },
+        {
+          "action": "seedRaw",
+          "sql": "INSERT INTO app_announcements__settings (key, value) VALUES ('moderator_group_id', ?)",
+          "params": [
+            "{{group:mods}}"
+          ]
+        },
+        {
+          "action": "seedRaw",
+          "sql": "INSERT INTO app_announcements__announcements (id, title, body, status, author_id, author_name, expires_at, created_at, updated_at) VALUES ('dr-1', ?, ?, 'pending', ?, 'Alex', '2099-01-01', '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')",
+          "params": [
+            "Draft",
+            "Not ready",
+            "{{author}}"
+          ]
+        },
+        {
+          "action": "seedRaw",
+          "sql": "INSERT INTO app_announcements__attachments (id, announcement_id, file_id, file_name, uploaded_by, created_at) VALUES ('f-dr-1', 'dr-1', ?, ?, ?, '2026-01-01T00:00:00Z')",
+          "params": [
+            "0f8fad5b-d9cb-469f-a165-708677289504",
+            "draft.pdf",
+            "{{author}}"
+          ]
+        },
+        {
+          "action": "seedRaw",
+          "sql": "INSERT INTO app_announcements__announcements (id, title, body, status, author_id, author_name, expires_at, created_at, updated_at) VALUES ('dr-old1', ?, ?, 'pending', ?, 'Alex', '2026-01-05', '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')",
+          "params": [
+            "Draft",
+            "Not ready",
+            "{{author}}"
+          ]
+        },
+        {
+          "action": "seedRaw",
+          "sql": "INSERT INTO app_announcements__attachments (id, announcement_id, file_id, file_name, uploaded_by, created_at) VALUES ('f-dr-old1', 'dr-old1', ?, ?, ?, '2026-01-01T00:00:00Z')",
+          "params": [
+            "0f8fad5b-d9cb-469f-a165-708677289507",
+            "draft.pdf",
+            "{{author}}"
+          ]
+        },
+        {
+          "action": "seedRaw",
+          "sql": "INSERT INTO app_announcements__announcements (id, title, body, status, author_id, author_name, expires_at, created_at, updated_at) VALUES ('dr-forged', ?, ?, 'approved', ?, 'Alex', '2099-01-01', '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')",
+          "params": [
+            "Draft",
+            "Not ready",
+            "{{author}}"
+          ]
+        },
+        {
+          "action": "seedRaw",
+          "sql": "INSERT INTO app_announcements__attachments (id, announcement_id, file_id, file_name, uploaded_by, created_at) VALUES ('f-dr-forged', 'dr-forged', ?, ?, ?, '2026-01-01T00:00:00Z')",
+          "params": [
+            "0f8fad5b-d9cb-469f-a165-708677289509",
+            "draft.pdf",
+            "{{author}}"
+          ]
+        },
+        {
+          "action": "db",
+          "as": "author",
+          "sql": "SELECT id FROM app_announcements__announcements",
+          "expect": {
+            "status": 200,
+            "rowCount": 3
+          }
+        },
+        {
+          "action": "db",
+          "as": "author",
+          "sql": "SELECT id FROM app_announcements__attachments",
+          "expect": {
+            "status": 200,
+            "rowCount": 3
+          }
+        },
+        {
+          "action": "db",
+          "as": "moderator",
+          "sql": "SELECT id FROM app_announcements__announcements",
+          "expect": {
+            "status": 200,
+            "rowCount": 3
+          }
+        },
+        {
+          "action": "db",
+          "as": "moderator",
+          "sql": "SELECT id FROM app_announcements__attachments",
+          "expect": {
+            "status": 200,
+            "rowCount": 3
+          }
+        },
+        {
+          "action": "db",
+          "as": "kid",
+          "sql": "SELECT id FROM app_announcements__announcements",
+          "expect": {
+            "status": 200,
+            "rowCount": 0
+          }
+        },
+        {
+          "action": "db",
+          "as": "kid",
+          "sql": "SELECT id FROM app_announcements__attachments",
+          "expect": {
+            "status": 200,
+            "rowCount": 0
+          }
+        },
+        {
+          "action": "db",
+          "as": "moderator",
+          "sql": "INSERT INTO app_announcements__approvals (announcement_id, approved_by, approved_at) VALUES ('dr-1', ?, '2026-01-02T00:00:00Z')",
+          "params": [
+            "{{moderator}}"
+          ],
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "action": "db",
+          "as": "kid",
+          "sql": "SELECT id FROM app_announcements__announcements",
+          "expect": {
+            "status": 200,
+            "rowCount": 1
+          }
+        },
+        {
+          "action": "db",
+          "as": "kid",
+          "sql": "SELECT id FROM app_announcements__attachments",
+          "expect": {
+            "status": 200,
+            "rowCount": 1
           }
         }
       ]

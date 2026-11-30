@@ -524,7 +524,10 @@ function renderModNotice(pendingCount) {
     : !group ? "missing"
     : (group.memberIds ?? []).length === 0 ? "empty"
     : null;
-  if (!problem || pendingCount === 0) {
+  // An admin outside the group can't see other people's drafts, so for them a
+  // count of 0 doesn't mean nothing is waiting.
+  // After a failed load the group isn't known, so there is nothing to report.
+  if (loadFailed || !problem || (pendingCount === 0 && !hubAdmin)) {
     el.innerHTML = "";
     return;
   }
@@ -1228,6 +1231,9 @@ window.approveAnn = async function(id) {
       closeModal();
       switchTab("active");
       render();
+      // Another moderator approved it, or an earlier try did and its answer was
+      // lost before anyone was told. The page can't tell which.
+      toast("This was already approved. If you were trying again after an error, people may not have been notified.");
       return;
     }
 
@@ -1424,10 +1430,15 @@ async function notify(title, body, emailBody = null, audience = "all", done = "p
       ...(emailBody ? { channels: ["push", "email"], email_body: emailBody } : {}),
     }),
   }).catch(() => null);
+  // Refused or never sent. Not a 503: that can just mean nobody has push on.
+  if (!res || (!res.ok && res.status !== 503)) {
+    toast(`Announcement ${done}, but people may not have been notified.`);
+    return;
+  }
   // A 503 means push was delivered nowhere, but email fans out independently and
   // its outcome still rides in the body — so read it on any response we got.
   const alsoEmail = !!emailBody;
-  if (!alsoEmail || !res) return;
+  if (!alsoEmail) return;
   const email = await res.json().then(d => d?.email).catch(() => null);
   const line = emailOutcomeLine(email, { done, audienceKind: audienceKind ?? "everyone" });
   if (line) toast(line);

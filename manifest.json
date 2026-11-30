@@ -26,8 +26,9 @@
     "announcements": {
       "kind": "owner_or_visibility",
       "member_column": "author_id",
-      "visibility_column": "status",
-      "everyone_values": ["pending", "approved", "archived"],
+      "visibility_column": "approved_flag",
+      "everyone_values": ["yes"],
+      "privileged_values": ["no"],
       "privileged_groups": [{ "settings_table": "settings", "settings_key": "moderator_group_id" }],
       "write_owner_only": true,
       "column_write_acls": {
